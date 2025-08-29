@@ -1,0 +1,184 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if project %}Edit{% else %}Create{% endif %} Project</title>
+  <script src="https://kit.fontawesome.com/02d677a9c5.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.18.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'favicon/favicon.ico' %}">
+  <style>
+    .form-check-input,
+    .form-control { border : 1px solid grey; }
+    .char-counter { font-size:.9rem; color:#6c757d; text-align:right; }
+    .progress-value { min-width:42px; display:inline-block; text-align:right; }
+  </style>
+</head>
+<body>
+  {% include 'base.html' %}
+  <div class="container my-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="message fade-out {% if forloop.counter == 1 %}top-15{% else %}top-dynamic{% endif %}">
+          {% if message.extra_tags == 'createProjectSuccess' %}
+            <div class="success form-control-wrapper d-flex align-items-start">
+              <i class="bi bi-check-circle-fill" aria-hidden="true" style="color: #198754; font-size: 22px; margin-right: 10px;"></i>
+              <div>
+                <strong class="text-success">Success</strong>
+                <div>{{ message }}</div>
+              </div>
+            </div>
+          {% elif message.extra_tags == 'createProjectError' %}
+            <div class="error form-control-wrapper d-flex align-items-start">
+              <i class="bi bi-x-circle-fill" aria-hidden="true" style="color: #dc3545; font-size: 22px; margin-right: 10px;"></i>
+              <div>
+                <strong class="text-danger">Error</strong>
+                <div>{{ message }}</div>
+              </div>
+            </div>
+          {% else %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <h3 class="text-center">{% if project %}Edit{% else %}Create{% endif %} Project</h3>
+
+    <div class="d-flex justify-content-center">
+      <div style="width: 800px;">
+        <form method="post" action="{% if project %}{% url 'project_update' project.id %}{% else %}{% url 'project_create' %}{% endif %}">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <div class="row">
+              <div class="col"> <label for="id_name" class="form-label">Project Name</label> </div>
+              <div class="col"> <div class="char-counter"><span id="nameCount">0</span>/255</div> </div>
+            </div>
+            {{ form.name.errors }}
+            {{ form.name }}
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="id_chain" class="form-label">Chain</label>
+              {{ form.chain.errors }}
+              {{ form.chain }}
+            </div>
+            <div class="col-md-6">
+              <label for="id_category" class="form-label">Category</label>
+              {{ form.category.errors }}
+              {{ form.category }}
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="id_start_date" class="form-label">Start Date</label>
+              {{ form.start_date.errors }}
+              {{ form.start_date }}
+            </div>
+            <div class="col-md-6">
+              <label for="id_end_date" class="form-label">End Date</label>
+              {{ form.end_date.errors }}
+              {{ form.end_date }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="row">
+              <div class="col"> <label for="id_links" class="form-label">Official Links</label> </div>
+              <div class="col"> <div class="char-counter"><span id="linksCount">0</span>/5000</div> </div>
+            </div>
+            {{ form.links.errors }}
+            {{ form.links }}
+            <div class="form-text">Mỗi dòng 1 link hoặc phân tách bằng dấu phẩy. Nên dùng http(s)://…</div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_progress" class="form-label d-flex justify-content-between">
+              <span>Progress</span>
+              <span class="progress-value"><span id="progressVal">0</span>%</span>
+            </label>
+            {{ form.progress.errors }}
+            {{ form.progress }}
+          </div>
+
+          {% if project %}
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Created At</label>
+              <input type="text" class="form-control" value="{{ project.created_at|date:'d/m/Y H:i' }}" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Updated At</label>
+              <input type="text" class="form-control" value="{{ project.updated_at|date:'d/m/Y H:i' }}" disabled>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-add">{% if project %}Save{% else %}Create{% endif %}</button>
+            <a href="{% url 'project_list' %}" class="btn btn-outline-secondary">Back to List</a>
+            {% if project %}
+              <a href="{% url 'project_delete' project.id %}" class="btn btn-outline-danger">Delete</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <script>
+    // message transition
+    document.addEventListener('DOMContentLoaded', (event) => {
+      const messages = document.querySelectorAll('.message');
+      messages.forEach((message) => {
+        setTimeout(() => {
+          message.classList.add('fade');
+          setTimeout(() => { message.remove(); }, 1000);
+        }, 5000);
+      });
+    });
+
+    // Sync progress and char counters
+    (function(){
+      const p = document.getElementById('id_progress');
+      const out = document.getElementById('progressVal');
+      if (p && out) { const sync = () => out.textContent = p.value || 0; p.addEventListener('input', sync); sync(); }
+
+      function counter(inpId, outId, max){
+      const inp = document.getElementById(inpId);
+      const out = document.getElementById(outId);
+      if(!inp || !out) return;
+      const run = ()=>{ out.textContent = Math.min(inp.value.length, max); if(inp.value.length>max) inp.value = inp.value.slice(0, max); };
+      inp.addEventListener('input', run); run();
+      }
+      counter('id_name','nameCount',255);
+      counter('id_links','linksCount',5000);
+    })();
+
+    // Ensure form controls have Bootstrap classes like in createTask.html
+    document.addEventListener('DOMContentLoaded', function(){
+      const form = document.querySelector('form');
+      if(!form) return;
+      form.querySelectorAll('input, textarea, select').forEach(function(el){
+        const tag = el.tagName.toLowerCase();
+        const type = el.type ? el.type.toLowerCase() : '';
+        // skip checkboxes, radios and hidden/submit/button inputs
+        if(type === 'checkbox' || type === 'radio' || type === 'hidden' || type === 'submit' || type === 'button') return;
+        if(tag === 'select') el.classList.add('form-select');
+        else el.classList.add('form-control');
+      });
+    });
+  </script>
+</body>
+</html>

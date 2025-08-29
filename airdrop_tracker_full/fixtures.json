@@ -1,0 +1,34 @@
+[
+    {
+        "model": "projects.project",
+        "pk": 1,
+        "fields": {
+            "name": "ZetaChain Airdrop",
+            "chain": "Ethereum",
+            "category": "defi",
+            "start_date": "2025-07-01",
+            "end_date": "2025-08-30",
+            "official_links": [
+                "https://zetachain.com"
+            ],
+            "potential_score": 80,
+            "status": "active"
+        }
+    },
+    {
+        "model": "projects.project",
+        "pk": 2,
+        "fields": {
+            "name": "LayerZero Retrodrop",
+            "chain": "BNB",
+            "category": "l2",
+            "start_date": "2025-06-15",
+            "end_date": "2025-09-30",
+            "official_links": [
+                "https://layerzero.network"
+            ],
+            "potential_score": 95,
+            "status": "active"
+        }
+    }
+]

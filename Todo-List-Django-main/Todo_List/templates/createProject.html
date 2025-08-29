@@ -1,0 +1,174 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Project</title>
+
+    <script src="https://kit.fontawesome.com/02d677a9c5.js" crossorigin="anonymous"></script>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'favicon/favicon.ico' %}">
+    <style>
+        .form-check-input,.form-control,.form-select{border:1px solid grey;}
+        .char-counter{font-size:.9rem; color:#6c757d; text-align:right;}
+        .progress-value{min-width:42px; display:inline-block; text-align:right;}
+    </style>
+</head>
+<body>
+    {% include 'base.html' %}
+
+    <div class="container my-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message fade-out {% if forloop.counter == 1 %}top-15{% else %}top-dynamic{% endif %}">
+                    {% if message.extra_tags == 'createProjectSuccess' %}
+                        <div class="success form-control-wrapper d-flex align-items-start">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true" style="color: #198754; font-size: 22px; margin-right: 10px;"></i>
+                            <div>
+                                <strong class="text-success">Success</strong>
+                                <div>{{ message }} </div>
+                            </div>
+                        </div> 
+                    {% elif message.extra_tags == 'createProjectError' %}
+                        <div class="error form-control-wrapper">
+                            <i class="fas fa-times-circle" style="color: rgb(0, 255, 21); font-size: 24px; margin-right: 10px;"></i>
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h3 class="text-center">Create a Project</h3>
+
+        <div class="d-flex justify-content-center">
+            <div style="width: 800px;">
+                <!-- action/urls theo bạn đang dùng -->
+                <form method="POST" action="{% url 'project_create' %}">
+                    {% csrf_token %}
+
+                    <!-- Project Name (max 100) -->
+                    <div class="mb-3">
+                        <div class="row">
+                            <div class="col"><label for="name" class="form-label">Project Name</label></div>
+                            <div class="col"><div class="char-counter"><span id="nameCount">0</span>/100</div></div>
+                        </div>
+                        <input type="text" class="form-control" id="name" name="name" required
+                               oninput="updateCharCount('name','nameCount',100)">
+                    </div>
+
+                    <!-- Chain + Category -->
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label for="chain" class="form-label">Chain</label>
+                            <input type="text" class="form-control" id="chain" name="chain" placeholder="Ethereum, Solana, Base…">
+                        </div>
+                        <div class="col">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">-- Select --</option>
+                                <option value="DeFi">DeFi</option>
+                                <option value="GameFi">GameFi</option>
+                                <option value="L2">L2</option>
+                                <option value="AI">AI</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Start / End Date -->
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label for="start_date" class="form-label">Start Date</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date">
+                        </div>
+                        <div class="col">
+                            <label for="end_date" class="form-label">End Date</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date">
+                        </div>
+                    </div>
+
+                    <!-- Links (official links) -->
+                    <div class="mb-3">
+                        <div class="row">
+                            <div class="col"><label for="links" class="form-label">Official Links</label></div>
+                            <div class="col"><div class="char-counter"><span id="linksCount">0</span>/500</div></div>
+                        </div>
+                        <textarea class="form-control" id="links" name="links" rows="3"
+                                  placeholder="Site, Twitter, Discord, Galxe, Zealy… (mỗi link 1 dòng)"
+                                  oninput="updateCharCount('links','linksCount',500)"></textarea>
+                        <div class="form-text">Bạn có thể nhập nhiều dòng; server có thể tách theo xuống dòng hoặc dấu phẩy.</div>
+                    </div>
+
+                    <!-- Progress (0–100%) -->
+                    <div class="mb-4">
+                        <label for="progress" class="form-label d-flex justify-content-between">
+                            <span>Progress</span>
+                            <span class="progress-value"><span id="progressVal">0</span>%</span>
+                        </label>
+                        <input type="range" class="form-range" id="progress" name="progress" min="0" max="100" value="0"
+                               oninput="document.getElementById('progressVal').textContent=this.value">
+                    </div>
+
+                    <!-- Created / Updated (readonly, không submit) -->
+                    <div class="row mb-4">
+                        <div class="col">
+                            <label class="form-label">Created At</label>
+                            <input type="text" class="form-control" value="—" disabled>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">Updated At</label>
+                            <input type="text" class="form-control" value="—" disabled>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-add">
+                        <i class="bi bi-save"></i> Submit
+                    </button>
+                    <a href="{% url 'project_list' %}" class="btn btn-outline-secondary ms-2">Back to List</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // message fade-out
+        document.addEventListener('DOMContentLoaded', () => {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach((message) => {
+                setTimeout(() => {
+                    message.classList.add('fade');
+                    setTimeout(() => { message.remove(); }, 1000);
+                }, 5000);
+            });
+
+            if (messages.length > 1) {
+                const first = messages[0], second = messages[1];
+                const gap = 2;
+                second.style.top = `calc(15% + ${first.offsetHeight + gap}px)`;
+            }
+        });
+
+        // char counters
+        function updateCharCount(inputId, counterId, maxChars) {
+            const inputEl = document.getElementById(inputId);
+            const counterEl = document.getElementById(counterId);
+            const len = inputEl.value.length;
+            counterEl.textContent = Math.min(len, maxChars);
+            if (len > maxChars) {
+                inputEl.value = inputEl.value.substring(0, maxChars);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<html><body>
+<h1>{{project.name}}</h1><p>Chain: {{project.chain}} - {{project.category}}</p><p>Tiến độ: {{project.progress}}%</p>
+<ul>{% for t in tasks %}<li>{{t.name}} - {% if t.is_done %}xong{% else %}chưa{% endif %}</li>
+{% empty %}<li>Không có task</li>{% endfor %}</ul>
+<a href='/'>Quay lại</a></body></html>

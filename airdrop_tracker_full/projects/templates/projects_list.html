@@ -1,0 +1,6 @@
+<html><body>
+<h1>Danh sách dự án</h1><ul>
+{% for p in projects %}
+<li><a href='/project/{{p.id}}/'>{{p.name}}</a> - {{p.progress}}%</li>
+{% empty %}<li>Chưa có dự án nào</li>{% endfor %}
+</ul></body></html>
